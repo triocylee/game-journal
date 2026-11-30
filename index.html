@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="PLAY TRACE 私人游戏拆解手记：记录核心循环、体验设计、商业模型与可复用灵感。"
+    />
+    <meta name="theme-color" content="#f2efe6" />
+    <meta property="og:title" content="PLAY TRACE · 游戏拆解手记" />
+    <meta
+      property="og:description"
+      content="把好游戏拆开，看看它为什么好玩。"
+    />
+    <meta property="og:type" content="website" />
+    <title>PLAY TRACE · 游戏拆解手记</title>
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="assets/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#archive">跳到拆解档案</a>
+
+    <header class="site-header">
+      <a class="brand" href="#top" aria-label="PLAY TRACE 首页">
+        <span class="brand-mark" aria-hidden="true">
+          <span></span>
+          <span></span>
+        </span>
+        <span class="brand-copy">
+          <strong>PLAY / TRACE</strong>
+          <small>游戏拆解手记</small>
+        </span>
+      </a>
+
+      <nav class="main-nav" aria-label="主导航">
+        <a href="#archive">拆解档案</a>
+        <a href="#field-notes">灵感切片</a>
+      </nav>
+
+      <div class="header-actions">
+        <button
+          class="icon-button"
+          id="themeToggle"
+          type="button"
+          aria-label="切换深色模式"
+          title="切换深色模式"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.64 5.64l1.42 1.42m9.88 9.88 1.42 1.42m0-12.72-1.42 1.42M7.06 16.94l-1.42 1.42" />
+            <circle cx="12" cy="12" r="4" />
+          </svg>
+        </button>
+        <button class="button button-dark button-small" id="newRecordBtn" type="button">
+          <span aria-hidden="true">＋</span>
+          新建拆解
+        </button>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="hero" aria-labelledby="heroTitle">
+        <div class="hero-copy">
+          <p class="eyebrow">
+            <span class="status-dot"></span>
+            PERSONAL GAME TEARDOWN ARCHIVE · SINCE 2026
+          </p>
+          <h1 id="heroTitle">
+            把好游戏拆开，
+            <span>看看它为什么<mark>好玩</mark>。</span>
+          </h1>
+          <p class="hero-intro">
+            这里不写评测，只保留观察。拆核心循环、情绪节奏、界面反馈与商业设计，
+            把每一次“停不下来”翻译成可以复用的设计语言。
+          </p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#archive">
+              浏览全部记录
+              <span aria-hidden="true">↘</span>
+            </a>
+            <button class="button button-ghost" id="randomRecordBtn" type="button">
+              <span aria-hidden="true">✦</span>
+              随机翻一页
+            </button>
+          </div>
+        </div>
+
+        <aside class="hero-dossier" aria-label="当前研究主题">
+          <div class="dossier-tape" aria-hidden="true"></div>
+          <div class="dossier-heading">
+            <span>FIELD NOTE / 024</span>
+            <span>OPEN</span>
+          </div>
+          <p class="dossier-kicker">CURRENT QUESTION</p>
+          <blockquote>“奖励应该在玩家意识到自己需要之前出现吗？”</blockquote>
+          <div class="dossier-diagram" aria-hidden="true">
+            <span>行动</span>
+            <i>→</i>
+            <span>反馈</span>
+            <i>→</i>
+            <span>期待</span>
+            <i>↺</i>
+            <span class="diagram-core">再来一次</span>
+          </div>
+          <div class="dossier-footer">
+            <span>拆解中</span>
+            <span>ROGUELIKE / LOOP</span>
+          </div>
+        </aside>
+
+        <div class="hero-stats" aria-label="档案统计">
+          <div>
+            <strong id="statRecords">0</strong>
+            <span>份拆解记录</span>
+          </div>
+          <div>
+            <strong id="statGenres">0</strong>
+            <span>个类型样本</span>
+          </div>
+          <div>
+            <strong><span id="statScore">0</span><small>/10</small></strong>
+            <span>平均体验评分</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="archive-section" id="archive" aria-labelledby="archiveTitle">
+        <div class="section-heading">
+          <div>
+            <p class="section-index">01 / ARCHIVE</p>
+            <h2 id="archiveTitle">拆解档案</h2>
+          </div>
+          <div class="section-actions">
+            <button class="text-button" id="importBtn" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 3v12m0 0 4-4m-4 4-4-4M5 19h14" />
+              </svg>
+              导入 JSON
+            </button>
+            <button class="text-button" id="exportBtn" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 15V3m0 0 4 4m-4-4L8 7M5 19h14" />
+              </svg>
+              导出备份
+            </button>
+            <input id="importInput" type="file" accept="application/json,.json" hidden />
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <label class="search-field" for="searchInput">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m16 16 5 5" />
+            </svg>
+            <input
+              id="searchInput"
+              type="search"
+              placeholder="搜索游戏、机制或一句灵感…"
+              autocomplete="off"
+            />
+            <kbd>/</kbd>
+          </label>
+
+          <div class="toolbar-controls">
+            <label class="select-field">
+              <span class="sr-only">筛选状态</span>
+              <select id="statusFilter">
+                <option value="全部">全部状态</option>
+                <option value="已拆完">已拆完</option>
+                <option value="进行中">进行中</option>
+                <option value="灵感库">灵感库</option>
+              </select>
+            </label>
+            <label class="select-field">
+              <span class="sr-only">排序方式</span>
+              <select id="sortSelect">
+                <option value="updated">最近更新</option>
+                <option value="score">评分最高</option>
+                <option value="title">标题排序</option>
+                <option value="year">发行年份</option>
+              </select>
+            </label>
+            <button
+              class="favorite-filter"
+              id="favoriteFilter"
+              type="button"
+              aria-pressed="false"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m12 3 2.78 5.63L21 9.53l-4.5 4.39 1.06 6.2L12 17.2l-5.56 2.92 1.06-6.2L3 9.53l6.22-.9L12 3Z" />
+              </svg>
+              只看收藏
+            </button>
+          </div>
+        </div>
+
+        <div class="filter-row">
+          <div class="filter-chips" id="filterChips" aria-label="按类型筛选"></div>
+          <p class="result-count" id="resultCount" aria-live="polite"></p>
+        </div>
+
+        <div class="record-grid" id="recordGrid"></div>
+        <div class="empty-state" id="emptyState" hidden>
+          <span class="empty-glyph" aria-hidden="true">⌁</span>
+          <h3>这一格暂时还是空的</h3>
+          <p>换一个关键词，或者写下第一份自己的拆解。</p>
+          <button class="button button-dark" id="emptyNewBtn" type="button">新建拆解</button>
+        </div>
+      </section>
+
+      <section class="field-notes" id="field-notes" aria-labelledby="notesTitle">
+        <div class="field-notes-heading">
+          <div>
+            <p class="section-index">02 / FIELD NOTES</p>
+            <h2 id="notesTitle">灵感切片</h2>
+          </div>
+          <p>从记录中自动抽出的高频词与未解问题。</p>
+        </div>
+
+        <div class="notes-grid">
+          <article class="note-card note-card-accent">
+            <span class="note-number">A</span>
+            <p class="note-label">TOP OBSESSIONS</p>
+            <div class="obsession-list" id="topTags"></div>
+            <p class="note-caption">你最常追踪的设计线索</p>
+          </article>
+
+          <article class="note-card">
+            <span class="note-number">B</span>
+            <p class="note-label">OPEN QUESTION</p>
+            <blockquote id="latestQuestion">
+              最有价值的设计问题，往往没有标准答案。
+            </blockquote>
+            <p class="note-caption" id="latestQuestionSource">等待下一条记录</p>
+          </article>
+
+          <article class="note-card note-card-dark">
+            <span class="note-number">C</span>
+            <p class="note-label">WORKING PRINCIPLE</p>
+            <p class="principle">
+              先描述玩家做了什么，<br />
+              再解释他为什么愿意继续。
+            </p>
+            <span class="principle-mark" aria-hidden="true">↳</span>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <span class="footer-mark">P/T</span>
+        <p>PLAY TRACE · 私人游戏拆解手记</p>
+      </div>
+      <p>记录不是结论，是下一次设计的输入。</p>
+      <a href="#top">回到顶部 ↑</a>
+    </footer>
+
+    <dialog class="dialog detail-dialog" id="detailDialog">
+      <div class="dialog-frame">
+        <button
+          class="dialog-close"
+          id="detailCloseBtn"
+          type="button"
+          aria-label="关闭详情"
+        >
+          ✕
+        </button>
+        <div id="detailContent"></div>
+      </div>
+    </dialog>
+
+    <dialog class="dialog editor-dialog" id="editorDialog">
+      <div class="dialog-frame">
+        <button
+          class="dialog-close"
+          id="editorCloseBtn"
+          type="button"
+          aria-label="关闭编辑器"
+        >
+          ✕
+        </button>
+        <div class="editor-heading">
+          <p class="section-index">NEW / EDIT</p>
+          <h2 id="editorTitle">新建拆解</h2>
+          <p>先写下观察，再慢慢补全。内容会保存在当前浏览器。</p>
+        </div>
+
+        <form id="recordForm" class="record-form">
+          <input id="recordId" name="recordId" type="hidden" />
+
+          <div class="form-row form-row-wide">
+            <label>
+              <span>游戏名称 *</span>
+              <input id="title" name="title" type="text" required placeholder="例如：小丑牌" />
+            </label>
+            <label>
+              <span>英文名 / 副标题</span>
+              <input id="originalTitle" name="originalTitle" type="text" placeholder="Balatro" />
+            </label>
+          </div>
+
+          <div class="form-row form-row-four">
+            <label>
+              <span>发行年份</span>
+              <input id="year" name="year" type="number" min="1970" max="2100" placeholder="2024" />
+            </label>
+            <label>
+              <span>体验评分</span>
+              <span class="range-wrap">
+                <input id="score" name="score" type="range" min="0" max="10" step="0.1" value="8.5" />
+                <output id="scoreOutput" for="score">8.5</output>
+              </span>
+            </label>
+            <label>
+              <span>记录状态</span>
+              <select id="status" name="status">
+                <option value="已拆完">已拆完</option>
+                <option value="进行中">进行中</option>
+                <option value="灵感库">灵感库</option>
+              </select>
+            </label>
+            <label>
+              <span>封面主题</span>
+              <select id="theme" name="theme">
+                <option value="cards">牌桌 · 珊瑚</option>
+                <option value="loop">循环 · 柠檬</option>
+                <option value="map">地图 · 湖蓝</option>
+                <option value="farm">田野 · 草绿</option>
+                <option value="space">太空 · 靛蓝</option>
+                <option value="ink">纸张 · 墨黑</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="form-row form-row-wide">
+            <label>
+              <span>类型标签</span>
+              <input id="genres" name="genres" type="text" placeholder="肉鸽, 卡牌, 构筑" />
+              <small>用逗号分隔</small>
+            </label>
+            <label>
+              <span>平台</span>
+              <input id="platforms" name="platforms" type="text" placeholder="PC, Switch, 移动端" />
+            </label>
+          </div>
+
+          <label class="form-full">
+            <span>一句话结论 *</span>
+            <textarea id="summary" name="summary" rows="2" required placeholder="它最值得记住的设计是什么？"></textarea>
+          </label>
+
+          <label class="form-full">
+            <span>核心循环</span>
+            <input id="coreLoop" name="coreLoop" type="text" placeholder="选择牌组 → 组合倍率 → 挑战盲注 → 解锁新牌" />
+            <small>用“→”或逗号分隔每个步骤</small>
+          </label>
+
+          <div class="form-row form-row-two">
+            <label>
+              <span>上手钩子</span>
+              <textarea id="hook" name="hook" rows="3" placeholder="前 5 分钟靠什么抓住玩家？"></textarea>
+            </label>
+            <label>
+              <span>情绪节奏</span>
+              <textarea id="emotion" name="emotion" rows="3" placeholder="紧张与松弛如何交替？"></textarea>
+            </label>
+            <label>
+              <span>商业设计</span>
+              <textarea id="business" name="business" rows="3" placeholder="付费点、广告或留存机制如何嵌入体验？"></textarea>
+            </label>
+            <label>
+              <span>可借鉴之处</span>
+              <textarea id="takeaway" name="takeaway" rows="3" placeholder="可以迁移到自己的项目里的方法"></textarea>
+            </label>
+          </div>
+
+          <label class="form-full">
+            <span>留给自己的问题</span>
+            <textarea id="question" name="question" rows="2" placeholder="这次拆解之后，还想继续验证什么？"></textarea>
+          </label>
+
+          <label class="form-full">
+            <span>补充笔记</span>
+            <textarea id="notes" name="notes" rows="4" placeholder="关卡、数值、UI、音效、玩家评论…"></textarea>
+          </label>
+
+          <div class="form-footer">
+            <button class="text-button danger-button" id="deleteRecordBtn" type="button" hidden>
+              删除这条记录
+            </button>
+            <div class="form-footer-actions">
+              <button class="button button-ghost" id="cancelEditBtn" type="button">取消</button>
+              <button class="button button-dark" type="submit">保存拆解</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="assets/data.js"></script>
+    <script src="assets/app.js"></script>
+  </body>
+</html>
