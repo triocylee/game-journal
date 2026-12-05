@@ -6,6 +6,9 @@
   const seedRecords = Array.isArray(window.PLAY_TRACE_SEEDS)
     ? JSON.parse(JSON.stringify(window.PLAY_TRACE_SEEDS))
     : [];
+  const mobileQueue = Array.isArray(window.PLAY_TRACE_MOBILE_QUEUE)
+    ? JSON.parse(JSON.stringify(window.PLAY_TRACE_MOBILE_QUEUE))
+    : [];
 
   const elements = {
     recordGrid: document.querySelector("#recordGrid"),
@@ -19,6 +22,8 @@
     statRecords: document.querySelector("#statRecords"),
     statGenres: document.querySelector("#statGenres"),
     statScore: document.querySelector("#statScore"),
+    mobileQueue: document.querySelector("#mobileQueue"),
+    mobileQueueCount: document.querySelector("#mobileQueueCount"),
     topTags: document.querySelector("#topTags"),
     latestQuestion: document.querySelector("#latestQuestion"),
     latestQuestionSource: document.querySelector("#latestQuestionSource"),
@@ -195,6 +200,7 @@
     renderStats();
     renderFilters();
     renderCards();
+    renderMobileQueue();
     renderFieldNotes();
   }
 
@@ -313,6 +319,56 @@
 
   function statusClass(status) {
     return { 已拆完: "done", 进行中: "progress", 灵感库: "idea" }[status] || "idea";
+  }
+
+  function renderMobileQueue() {
+    if (!elements.mobileQueue || !elements.mobileQueueCount) return;
+    elements.mobileQueueCount.textContent = `${mobileQueue.length} 款待拆解`;
+
+    elements.mobileQueue.innerHTML = mobileQueue
+      .map((game, index) => {
+        const theme = ["gossip", "travel", "studio"].includes(game.theme)
+          ? game.theme
+          : "gossip";
+        const lenses = asArray(game.lenses)
+          .map((lens) => `<span>${escapeHTML(lens)}</span>`)
+          .join("");
+        const prompts = asArray(game.prompts)
+          .map(
+            (prompt, promptIndex) =>
+              `<li><span>${String(promptIndex + 1).padStart(2, "0")}</span><p>${escapeHTML(prompt)}</p></li>`
+          )
+          .join("");
+
+        return `
+          <article class="mobile-card mobile-theme-${theme}">
+            <div class="mobile-cover">
+              <div class="mobile-cover-top">
+                <span>PRIORITY / ${String(game.priority || index + 1).padStart(2, "0")}</span>
+                <span>${escapeHTML(game.status || "待体验")}</span>
+              </div>
+              <span class="mobile-cover-mark" aria-hidden="true">${escapeHTML(cleanTitle(game.title))}</span>
+              <div class="mobile-cover-title">
+                <h3>${escapeHTML(game.title)}</h3>
+                <p>${escapeHTML(game.subtitle || "MOBILE TEARDOWN")}</p>
+              </div>
+            </div>
+            <div class="mobile-body">
+              <p class="mobile-focus">${escapeHTML(game.focus)}</p>
+              <div class="mobile-lens-chips" aria-label="拆解维度">${lenses}</div>
+              <details class="mobile-prompts">
+                <summary>查看五维拆解问题 <span aria-hidden="true">＋</span></summary>
+                <ol>${prompts}</ol>
+              </details>
+              <div class="mobile-card-footer">
+                <span>等待体验记录</span>
+                <span>${escapeHTML(game.title.toUpperCase())}</span>
+              </div>
+            </div>
+          </article>
+        `;
+      })
+      .join("");
   }
 
   function renderFieldNotes() {
