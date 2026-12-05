@@ -9,6 +9,11 @@
   const mobileQueue = Array.isArray(window.PLAY_TRACE_MOBILE_QUEUE)
     ? JSON.parse(JSON.stringify(window.PLAY_TRACE_MOBILE_QUEUE))
     : [];
+  const mobileDetails =
+    window.PLAY_TRACE_MOBILE_DETAILS &&
+    typeof window.PLAY_TRACE_MOBILE_DETAILS === "object"
+      ? window.PLAY_TRACE_MOBILE_DETAILS
+      : {};
 
   const elements = {
     recordGrid: document.querySelector("#recordGrid"),
@@ -24,6 +29,9 @@
     statScore: document.querySelector("#statScore"),
     mobileQueue: document.querySelector("#mobileQueue"),
     mobileQueueCount: document.querySelector("#mobileQueueCount"),
+    mobileDetailDialog: document.querySelector("#mobileDetailDialog"),
+    mobileDetailContent: document.querySelector("#mobileDetailContent"),
+    mobileDetailCloseBtn: document.querySelector("#mobileDetailCloseBtn"),
     topTags: document.querySelector("#topTags"),
     latestQuestion: document.querySelector("#latestQuestion"),
     latestQuestionSource: document.querySelector("#latestQuestionSource"),
@@ -56,6 +64,7 @@
     sort: "updated",
     favoritesOnly: false,
     activeRecordId: null,
+    activeMobileId: null,
     records: loadRecords()
   };
 
@@ -339,6 +348,7 @@
               `<li><span>${String(promptIndex + 1).padStart(2, "0")}</span><p>${escapeHTML(prompt)}</p></li>`
           )
           .join("");
+        const hasDetail = Boolean(mobileDetails[game.id]);
 
         return `
           <article class="mobile-card mobile-theme-${theme}">
@@ -360,8 +370,17 @@
                 <summary>查看五维拆解问题 <span aria-hidden="true">＋</span></summary>
                 <ol>${prompts}</ol>
               </details>
+              <button
+                class="mobile-open-detail"
+                type="button"
+                data-mobile-detail-id="${escapeHTML(game.id)}"
+                ${hasDetail ? "" : "disabled"}
+              >
+                ${hasDetail ? "阅读完整拆解" : "拆解整理中"}
+                <span aria-hidden="true">↗</span>
+              </button>
               <div class="mobile-card-footer">
-                <span>等待体验记录</span>
+                <span>${hasDetail ? "公共资料版 · 待实测" : "等待体验记录"}</span>
                 <span>${escapeHTML(game.title.toUpperCase())}</span>
               </div>
             </div>
@@ -369,6 +388,138 @@
         `;
       })
       .join("");
+  }
+
+  function openMobileDetail(gameId) {
+    const game = mobileQueue.find((item) => item.id === gameId);
+    const detail = mobileDetails[gameId];
+    if (!game || !detail) {
+      showToast("这款游戏的完整拆解还在整理中。");
+      return;
+    }
+
+    state.activeMobileId = gameId;
+    const theme = ["gossip", "travel", "studio"].includes(game.theme)
+      ? game.theme
+      : "gossip";
+    const sections = (detail.sections || [])
+      .map((section, index) => {
+        const paragraphs = (section.paragraphs || [])
+          .map((paragraph) => `<p>${escapeHTML(paragraph)}</p>`)
+          .join("");
+        const points = (section.points || [])
+          .map(
+            (point) => `
+              <div class="mobile-article-point">
+                <strong>${escapeHTML(point.label)}</strong>
+                <p>${escapeHTML(point.text)}</p>
+              </div>
+            `
+          )
+          .join("");
+        const steps = (section.steps || [])
+          .map(
+            (step, stepIndex) => `
+              <li>
+                <span>${String(stepIndex + 1).padStart(2, "0")}</span>
+                <p>${escapeHTML(step)}</p>
+              </li>
+            `
+          )
+          .join("");
+
+        return `
+          <section class="mobile-article-section" id="mobile-section-${escapeHTML(section.key)}">
+            <div class="mobile-article-section-head">
+              <span>${String(index + 1).padStart(2, "0")}</span>
+              <div>
+                <small>${escapeHTML(section.label)}</small>
+                <h3>${escapeHTML(section.title)}</h3>
+              </div>
+            </div>
+            <div class="mobile-article-text">${paragraphs}</div>
+            ${points ? `<div class="mobile-article-points">${points}</div>` : ""}
+            ${steps ? `<ol class="mobile-article-steps">${steps}</ol>` : ""}
+          </section>
+        `;
+      })
+      .join("");
+    const conclusion = detail.conclusion || {};
+    const takeaways = (conclusion.takeaways || [])
+      .map((item) => `<li>${escapeHTML(item)}</li>`)
+      .join("");
+    const sources = (detail.sources || [])
+      .map(
+        (source) =>
+          `<a href="${escapeHTML(source.url)}" target="_blank" rel="noreferrer">${escapeHTML(source.label)} <span aria-hidden="true">↗</span></a>`
+      )
+      .join("");
+
+    elements.mobileDetailContent.innerHTML = `
+      <article class="mobile-article">
+        <header class="mobile-article-hero mobile-theme-${theme}">
+          <div class="mobile-article-topline">
+            <span>${escapeHTML(detail.label || "MOBILE TEARDOWN")}</span>
+            <span>v${escapeHTML(detail.version || "—")} · ${escapeHTML(detail.researchDate || "")}</span>
+          </div>
+          <span class="mobile-article-mark" aria-hidden="true">${escapeHTML(cleanTitle(game.title))}</span>
+          <div class="mobile-article-heading">
+            <p>${escapeHTML(game.subtitle || "MOBILE TEARDOWN")}</p>
+            <h2>${escapeHTML(game.title)}</h2>
+          </div>
+        </header>
+
+        <div class="mobile-article-body">
+          <div class="mobile-research-note">
+            <strong>资料边界</strong>
+            <p>${escapeHTML(detail.disclaimer || "当前为公共资料整理版，具体数值以实测为准。")}</p>
+          </div>
+
+          <blockquote class="mobile-article-summary">${escapeHTML(detail.summary || "")}</blockquote>
+
+          <nav class="mobile-article-nav" aria-label="拆解目录">
+            ${(detail.sections || [])
+              .map(
+                (section) =>
+                  `<button type="button" data-mobile-section="${escapeHTML(section.key)}">${escapeHTML(section.label)}</button>`
+              )
+              .join("")}
+          </nav>
+
+          ${sections}
+
+          <section class="mobile-article-conclusion">
+            <span>CONCLUSION / 可复用结论</span>
+            ${(conclusion.paragraphs || [])
+              .map((paragraph) => `<p>${escapeHTML(paragraph)}</p>`)
+              .join("")}
+            ${takeaways ? `<ol>${takeaways}</ol>` : ""}
+          </section>
+
+          <section class="mobile-article-sources">
+            <div>
+              <span>SOURCES</span>
+              <h3>参考来源</h3>
+            </div>
+            <div class="mobile-source-links">${sources}</div>
+          </section>
+        </div>
+      </article>
+    `;
+
+    elements.mobileDetailDialog.showModal();
+    document.body.classList.add("modal-open");
+    window.history.replaceState(null, "", `#mobile/${encodeURIComponent(gameId)}`);
+  }
+
+  function closeMobileDetail() {
+    if (elements.mobileDetailDialog.open) elements.mobileDetailDialog.close();
+    if (!elements.detailDialog.open && !elements.editorDialog.open) {
+      document.body.classList.remove("modal-open");
+    }
+    if (location.hash.startsWith("#mobile/")) {
+      history.replaceState(null, "", location.pathname + location.search);
+    }
   }
 
   function renderFieldNotes() {
@@ -769,6 +920,27 @@
       }
     });
 
+    elements.mobileQueue.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-mobile-detail-id]");
+      if (button) openMobileDetail(button.dataset.mobileDetailId);
+    });
+
+    elements.mobileDetailContent.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-mobile-section]");
+      if (!button) return;
+      const section = document.querySelector(
+        `#mobile-section-${CSS.escape(button.dataset.mobileSection)}`
+      );
+      if (section) {
+        section.scrollIntoView({
+          block: "start",
+          behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+            ? "auto"
+            : "smooth"
+        });
+      }
+    });
+
     elements.detailContent.addEventListener("click", (event) => {
       if (event.target.closest("#detailEditBtn")) {
         openEditor(state.activeRecordId);
@@ -782,6 +954,7 @@
     elements.emptyNewBtn.addEventListener("click", () => openEditor());
     elements.randomRecordBtn.addEventListener("click", openRandomRecord);
     elements.detailCloseBtn.addEventListener("click", closeDetail);
+    elements.mobileDetailCloseBtn.addEventListener("click", closeMobileDetail);
     elements.editorCloseBtn.addEventListener("click", closeEditor);
     elements.cancelEditBtn.addEventListener("click", closeEditor);
     elements.recordForm.addEventListener("submit", handleFormSubmit);
@@ -799,11 +972,21 @@
     elements.detailDialog.addEventListener("click", (event) => {
       if (event.target === elements.detailDialog) closeDetail();
     });
+    elements.mobileDetailDialog.addEventListener("click", (event) => {
+      if (event.target === elements.mobileDetailDialog) closeMobileDetail();
+    });
     elements.editorDialog.addEventListener("click", (event) => {
       if (event.target === elements.editorDialog) closeEditor();
     });
     elements.detailDialog.addEventListener("close", () => {
-      if (!elements.editorDialog.open) document.body.classList.remove("modal-open");
+      if (!elements.editorDialog.open && !elements.mobileDetailDialog.open) {
+        document.body.classList.remove("modal-open");
+      }
+    });
+    elements.mobileDetailDialog.addEventListener("close", () => {
+      if (!elements.detailDialog.open && !elements.editorDialog.open) {
+        document.body.classList.remove("modal-open");
+      }
     });
     elements.editorDialog.addEventListener("close", () => {
       if (!elements.detailDialog.open) document.body.classList.remove("modal-open");
@@ -821,6 +1004,7 @@
       }
       if (event.key === "Escape") {
         if (elements.editorDialog.open) closeEditor();
+        else if (elements.mobileDetailDialog.open) closeMobileDetail();
         else if (elements.detailDialog.open) closeDetail();
       }
     });
@@ -832,6 +1016,12 @@
     const params = new URLSearchParams(location.search);
     if (location.hash === "#new" || params.get("view") === "new") {
       if (!elements.editorDialog.open) openEditor();
+      return;
+    }
+    const mobileMatch = location.hash.match(/^#mobile\/(.+)$/);
+    if (mobileMatch) {
+      const mobileId = decodeURIComponent(mobileMatch[1]);
+      if (!elements.mobileDetailDialog.open) openMobileDetail(mobileId);
       return;
     }
     const match = location.hash.match(/^#record\/(.+)$/);

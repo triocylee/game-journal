@@ -47,7 +47,8 @@ python -m http.server 8080
 
 手游体验栏的优先队列位于 `assets/data.js` 的
 `PLAY_TRACE_MOBILE_QUEUE` 中。每款游戏按体验、流程、等级、礼包、系统五个维度
-记录待验证问题，结论应在实际游玩后补充。
+记录待验证问题。完整手游拆解内容位于 `assets/mobile-details.js`，页面会标注公开
+资料、设计推测与待实测内容。
 
 拆解方法和写作标准见：
 
@@ -63,6 +64,7 @@ game-journal/
 └── assets/
     ├── app.js
     ├── data.js
+    ├── mobile-details.js
     ├── favicon.svg
     └── styles.css
 ```

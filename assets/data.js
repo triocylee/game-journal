@@ -141,7 +141,7 @@ window.PLAY_TRACE_MOBILE_QUEUE = [
     title: "Tasty Travel",
     subtitle: "Merge & Journey",
     theme: "travel",
-    status: "待体验",
+    status: "待实测",
     focus: "重点验证：旅行叙事怎样持续制造下一阶段目标与收集动力。",
     lenses: [
       "体验",
@@ -164,7 +164,7 @@ window.PLAY_TRACE_MOBILE_QUEUE = [
     title: "Hollywood Merge",
     subtitle: "Merge & Studio",
     theme: "studio",
-    status: "待体验",
+    status: "待实测",
     focus: "重点验证：影视题材包装如何强化合成反馈与长期收集目标。",
     lenses: [
       "体验",
